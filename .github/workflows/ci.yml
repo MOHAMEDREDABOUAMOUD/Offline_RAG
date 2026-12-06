@@ -22,12 +22,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-          cache: pip
-      - run: pip install -e ".[dev]"
+      - run: pip install uv
+      - name: Lock file is up to date
+        run: uv lock --check
+      - run: uv sync --locked --only-group dev
       - name: Ruff lint
-        run: ruff check .
+        run: uv run --no-sync ruff check .
       - name: Ruff format
-        run: ruff format --check .
+        run: uv run --no-sync ruff format --check .
 
   test:
     name: Tests
@@ -37,12 +39,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-          cache: pip
-      - run: pip install -e ".[dev]"
+      - run: pip install uv
+      - run: uv sync --locked
+      - name: CPU-only torch
+        run: uv run --no-sync python -c "import torch; assert '+cpu' in torch.__version__, torch.__version__"
       - name: Pytest
-        run: pytest
+        run: uv run --no-sync pytest
       - name: CLI smoke test
-        run: offline-rag --help
+        run: uv run --no-sync offline-rag --help
 
   hygiene:
     name: Repository hygiene
