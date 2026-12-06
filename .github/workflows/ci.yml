@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+    branches: [main, dev]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install uv
+      - name: Lock file is up to date
+        run: uv lock --check
+      - run: uv sync --locked --only-group dev
+      - name: Ruff lint
+        run: uv run --no-sync ruff check .
+      - name: Ruff format
+        run: uv run --no-sync ruff format --check .
+
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install uv
+      - run: uv sync --locked
+      - name: CPU-only torch
+        run: uv run --no-sync python -c "import torch; assert '+cpu' in torch.__version__, torch.__version__"
+      - name: Pytest
+        run: uv run --no-sync pytest
+      - name: CLI smoke test
+        run: uv run --no-sync offline-rag --help
+
+  hygiene:
+    name: Repository hygiene
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Block model weights, secrets and local data
+        run: |
+          bad=$(git ls-files | grep -E '\.(gguf|safetensors|bin|onnx|pt|pth|h5)$|(^|/)\.env$|^models/|^storage/|^data/private/|^\.venv/' || true)
+          if [ -n "$bad" ]; then
+            echo "These files must not be committed:"
+            echo "$bad"
+            exit 1
+          fi
+      - name: Block files larger than 5 MB
+        run: |
+          big=$(git ls-files -z | xargs -0 du -k | awk '$1 > 5120 {print $2}')
+          if [ -n "$big" ]; then
+            echo "Files over 5 MB:"
+            echo "$big"
+            exit 1
+          fi

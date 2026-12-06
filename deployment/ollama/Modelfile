@@ -1,0 +1,16 @@
+# Registers the locally downloaded Qwen3.5 4B GGUF in Ollama.
+# The path is relative to this file.
+#
+#   ollama create qwen3.5:4b -f deployment/ollama/Modelfile
+#
+# Ollama copies the weights into its own store, so the GGUF in models/
+# can be deleted afterwards to free about 3 GB.
+#
+# Source: bartowski/Qwen_Qwen3.5-4B-GGUF, file Qwen_Qwen3.5-4B-Q4_K_M.gguf
+# Revision: 4168f45a16a1290d65a4ec0fa312ae917a4c15d6
+# SHA-256: 13c16f426047e2de38cd075bdade4a7bcbc8c774384876f677740cda65f8a983
+
+FROM ../../models/qwen3.5-4b/Qwen_Qwen3.5-4B-Q4_K_M.gguf
+
+PARAMETER num_ctx 4096
+PARAMETER temperature 0.1
