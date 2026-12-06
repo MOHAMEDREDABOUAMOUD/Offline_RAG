@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+
+# Local secrets and settings
+.env
+
+# Model weights (downloaded locally, never committed)
+models/
+*.gguf
+*.safetensors
+*.bin
+*.onnx
+
+# Vector index and runtime data
+storage/
+data/private/
+
+# Evaluation output (commit only selected summaries with git add -f)
+eval/results/*
+!eval/results/.gitkeep
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
