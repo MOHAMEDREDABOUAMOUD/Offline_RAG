@@ -44,3 +44,39 @@ The application follows a simple RAG pipeline:
 ## Project Goal
 
 Build a lightweight, reproducible and privacy-conscious AI assistant that makes information stored in local documents easier to access through natural language interactions.
+
+## Development
+
+Requirements: Python 3.12.
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+cp .env.example .env
+
+offline-rag --help
+ruff check . && ruff format --check .
+pytest
+```
+
+### Repository layout
+
+```
+src/offline_rag/   core package (config, schemas, ingest, index, query, cli)
+app/               Streamlit UI
+tests/             unit tests
+eval/              gold questions and evaluation results
+data/sample_docs/  public sample documents
+deployment/        Containerfile, compose and OpenShift manifests
+docs/              architecture, evaluation and offline proof notes
+models/, storage/  local model weights and vector index (git-ignored)
+```
+
+### Branches
+
+- `main`: stable releases only
+- `dev`: integration branch, all pull requests target `dev`
+- `feature/<issue>-<name>`: one branch per issue
+
+CI runs lint, tests and a repository hygiene check (no model weights, secrets or large files) on every push and pull request to `main` and `dev`.
