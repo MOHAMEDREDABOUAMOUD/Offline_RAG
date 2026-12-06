@@ -104,6 +104,7 @@ python scripts/smoke_env.py --skip-llm # embeddings only
 | pypdf | 7.3.0 |
 | streamlit | 1.68.0 |
 | httpx | 0.29.0 |
+| Ollama | 0.40.21 |
 | Embedding model | sentence-transformers/all-MiniLM-L6-v2 @ `1110a243` |
 | LLM | bartowski/Qwen_Qwen3.5-4B-GGUF, Q4_K_M @ `4168f45a`, SHA-256 `13c16f42...a983` |
 
